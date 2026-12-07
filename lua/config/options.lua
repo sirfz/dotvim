@@ -1,6 +1,29 @@
 vim.opt.backup = false                          -- creates a backup file
 vim.opt.clipboard = "unnamedplus"               -- allows neovim to access the system clipboard
-vim.g.clipboard = "osc52"                       -- propagate clipboard via osc52 where supported
+-- Outside tmux: OSC 52 copies; paste returns the last text nvim itself sent.
+-- The provider rejects g:clipboard outright unless paste is a table too.
+if not (vim.env.TMUX and vim.fn.executable("tmux") == 1) then
+    local osc52 = require('vim.ui.clipboard.osc52')
+    local last = { ['+'] = {}, ['*'] = {} }
+    local function copy(reg)
+        local send = osc52.copy(reg)
+        return function(lines)
+            last[reg] = lines
+            send(lines)
+        end
+    end
+    vim.g.clipboard = {
+      name = 'OSC 52',
+      copy = {
+        ['+'] = copy('+'),
+        ['*'] = copy('*'),
+      },
+      paste = {
+        ['+'] = function() return last['+'] end,
+        ['*'] = function() return last['*'] end,
+      },
+    }
+end
 vim.opt.cmdheight = 1                           -- more space in the neovim command line for displaying messages
 vim.opt.completeopt = "menu,menuone,noselect"   -- mostly just for cmp
 vim.opt.conceallevel = 0                        -- so that `` is visible in markdown files
