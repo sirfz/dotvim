@@ -28,6 +28,7 @@ vim.opt.cmdheight = 1                           -- more space in the neovim comm
 vim.opt.completeopt = "menu,menuone,noselect"   -- mostly just for cmp
 vim.opt.conceallevel = 0                        -- so that `` is visible in markdown files
 vim.opt.fileencoding = "utf-8"                  -- the encoding written to a file
+vim.opt.messagesopt:append("timeout:5000")      -- ui2 message timeout (replaces msg.msg.timeout)
 vim.opt.hlsearch = true                         -- highlight all matches on previous search pattern
 vim.opt.ignorecase = true                       -- ignore case in search patterns
 vim.opt.mouse = "a"                             -- allow the mouse to be used in neovim
@@ -139,15 +140,11 @@ require("vim._core.ui2").enable({
 			wmsg = "msg",
 			typed_cmd = "cmd",
 		},
-		cmd = {
-			height = 0.5,
-		},
 		dialog = {
 			height = 0.5,
 		},
 		msg = {
 			height = 0.3,
-			timeout = 5000,
 		},
 		pager = {
 			height = 0.5,
